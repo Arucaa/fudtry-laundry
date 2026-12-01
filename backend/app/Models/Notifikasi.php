@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Notifikasi extends Model
 {
-    const UPDATED_AT = null; // tabel hanya punya created_at
+    const UPDATED_AT = null; 
 
     protected $table = 'notifikasi';
     protected $primaryKey = 'id_notifikasi';

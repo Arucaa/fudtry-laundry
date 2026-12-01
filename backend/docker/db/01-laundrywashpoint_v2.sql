@@ -1,22 +1,3 @@
--- =========================================================
--- DATABASE LAUNDRYWASHPOINT - V2 (disesuaikan dengan app mobile Fudtry Laundry)
--- MySQL / MariaDB (XAMPP)
--- Jalankan di phpMyAdmin (tab Import) atau MySQL client.
--- PERHATIAN: script ini DROP tabel lama. Backup dulu jika sudah ada data.
--- Password akun contoh (admin, kasir, pelanggan1): password
---
--- Ringkasan perubahan dari versi revisi sebelumnya:
---  users           : + email, + foto, no_hp dibuat UNIQUE (login via email / no HP)
---  layanan         : harga dan estimasi dipisah per kecepatan (reguler / express),
---                    satuan_hitung + 'pasang', data layanan mengikuti desain
---  status_pesanan  : disamakan dengan 9 tahap di app + Dibatalkan, + kolom deskripsi
---  pesanan         : + kecepatan, + pemisahan, + jadwal_jemput, + id_metode (metode dipilih)
---  detail_pesanan  : + jumlah_estimasi (jumlah = hasil timbang / dasar tagihan)
---  notifikasi      : TABEL BARU (status dibaca + bisa dihapus dari app)
---  views           : pesanan batal tidak dihitung di rekap; belum selesai = status bukan 9/10
---  Data transaksi contoh DIHAPUS supaya app mulai kosong.
--- =========================================================
-
 CREATE DATABASE IF NOT EXISTS laundrywashpoint
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE laundrywashpoint;
@@ -36,7 +17,6 @@ DROP TABLE IF EXISTS users;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- 1. USERS
--- Login app: email ATAU no_hp ATAU username. Untuk pelanggan baru, isi username = email.
 CREATE TABLE users (
     id_user INT AUTO_INCREMENT PRIMARY KEY,
     nama_user VARCHAR(100) NOT NULL,
@@ -71,7 +51,7 @@ CREATE TABLE kategori_layanan (
     nama_kategori VARCHAR(50) NOT NULL UNIQUE
 ) ENGINE=InnoDB;
 
--- 4. LAYANAN (harga dan estimasi per kecepatan)
+-- 4. LAYANAN
 CREATE TABLE layanan (
     id_layanan INT AUTO_INCREMENT PRIMARY KEY,
     id_kategori INT NOT NULL,
@@ -87,7 +67,7 @@ CREATE TABLE layanan (
     INDEX idx_layanan_kategori (id_kategori)
 ) ENGINE=InnoDB;
 
--- 5. STATUS PESANAN (urutan 1-9 = timeline di app, 10 = dibatalkan)
+-- 5. STATUS PESANAN
 CREATE TABLE status_pesanan (
     id_status INT AUTO_INCREMENT PRIMARY KEY,
     nama_status VARCHAR(50) NOT NULL UNIQUE,
@@ -104,9 +84,6 @@ CREATE TABLE metode_pembayaran (
 ) ENGINE=InnoDB;
 
 -- 7. PESANAN
--- jumlah_kantong = "koli" di app. berat = berat aktual hasil timbang (NULL sebelum ditimbang).
--- subtotal dan total_tagihan = 0 sampai pesanan ditimbang. Antar jemput gratis (total = subtotal).
--- id_metode = metode yang dipilih pelanggan; status_bayar berubah 'lunas' saat dibayar/dikonfirmasi.
 CREATE TABLE pesanan (
     id_pesanan INT AUTO_INCREMENT PRIMARY KEY,
     no_pesanan VARCHAR(30) NOT NULL UNIQUE,
@@ -142,8 +119,6 @@ CREATE TABLE pesanan (
 ) ENGINE=InnoDB;
 
 -- 8. DETAIL PESANAN
--- jumlah_estimasi = perkiraan dari pelanggan (tidak berubah).
--- jumlah          = jumlah yang ditagih (awalnya = estimasi, diganti hasil timbang).
 CREATE TABLE detail_pesanan (
     id_detail INT AUTO_INCREMENT PRIMARY KEY,
     id_pesanan INT NOT NULL,
@@ -160,7 +135,7 @@ CREATE TABLE detail_pesanan (
     INDEX idx_detail_pesanan (id_pesanan)
 ) ENGINE=InnoDB;
 
--- 9. RIWAYAT STATUS (sumber timeline "Perjalanan Pesanan" di app)
+-- 9. RIWAYAT STATUS
 CREATE TABLE riwayat_status (
     id_riwayat INT AUTO_INCREMENT PRIMARY KEY,
     id_pesanan INT NOT NULL,
@@ -177,7 +152,7 @@ CREATE TABLE riwayat_status (
     INDEX idx_riwayat_pesanan_waktu (id_pesanan, waktu)
 ) ENGINE=InnoDB;
 
--- 10. PEMBAYARAN (dicatat saat benar-benar dibayar: QRIS langsung, tunai setelah dikonfirmasi)
+-- 10. PEMBAYARAN
 CREATE TABLE pembayaran (
     id_pembayaran INT AUTO_INCREMENT PRIMARY KEY,
     id_pesanan INT NOT NULL,
@@ -195,7 +170,7 @@ CREATE TABLE pembayaran (
     INDEX idx_pembayaran_pesanan (id_pesanan)
 ) ENGINE=InnoDB;
 
--- 11. NOTIFIKASI (BARU) - tab Notifikasi di app: dibaca / belum, dan bisa dihapus
+-- 11. NOTIFIKASI (BARU)
 CREATE TABLE notifikasi (
     id_notifikasi INT AUTO_INCREMENT PRIMARY KEY,
     id_user INT NOT NULL,
@@ -217,8 +192,6 @@ CREATE TABLE notifikasi (
 -- =========================================================
 -- DATA MASTER
 -- Password hash bcrypt untuk password contoh "password".
--- Ganti password setelah aplikasi mulai digunakan.
--- =========================================================
 INSERT INTO users
 (id_user, nama_user, username, email, password_hash, role, no_hp, aktif)
 VALUES
@@ -238,7 +211,7 @@ INSERT INTO kategori_layanan (id_kategori, nama_kategori) VALUES
 (1, 'Kiloan'),
 (2, 'Satuan');
 
--- Layanan mengikuti desain Figma. Layanan lain cukup di-INSERT, app otomatis menampilkannya.
+
 INSERT INTO layanan
 (id_layanan, id_kategori, nama_layanan, satuan_hitung,
  harga_reguler, harga_express, estimasi_reguler_jam, estimasi_express_jam, aktif)
@@ -266,12 +239,9 @@ INSERT INTO metode_pembayaran (id_metode, nama_metode, aktif) VALUES
 (1, 'Tunai', 1),
 (2, 'QRIS', 1);
 
--- (Tidak ada data transaksi contoh: tabel pesanan, detail_pesanan, riwayat_status,
---  pembayaran, notifikasi dibiarkan kosong supaya app mulai dari kosong.)
 
--- =========================================================
+
 -- VIEW UNTUK LAPORAN
--- =========================================================
 CREATE OR REPLACE VIEW v_rekap_harian AS
 SELECT DATE(p.tgl_masuk) AS tanggal,
        COUNT(p.id_pesanan) AS jumlah_pesanan,

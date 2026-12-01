@@ -6,7 +6,7 @@ use App\Enums\StatusId;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** Pesanan beserta relasi: status, metode, detail.layanan, riwayat (lihat Pesanan::RELASI). */
+
 class PesananResource extends JsonResource
 {
     public function toArray(Request $request): array

@@ -18,7 +18,7 @@ class ProfileController extends Controller
         return new UserResource($request->user()->load('pelanggan'));
     }
 
-    /** PUT /api/me - password boleh kosong (= tidak diganti). */
+    /** PUT /api/me */
     public function update(Request $request): UserResource
     {
         $user = $request->user();

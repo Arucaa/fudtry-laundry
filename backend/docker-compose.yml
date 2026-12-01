@@ -1,68 +1,72 @@
-# Jalankan:  docker compose up -d --build
-# API       : http://localhost:8000/api   (dari HP: http://IP_LAPTOP:8000/api)
-# phpMyAdmin: http://localhost:8080       (otomatis login sebagai root)
+name: fudtry-laundry
+# API       : http://localhost:8000/api
+# phpMyAdmin: http://localhost:8080
 services:
-  db:
-    image: mysql:8.0
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: laundrywashpoint
-      TZ: Asia/Jakarta
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
-    ports:
-      - "3307:3306"   # 3307 di laptop supaya tidak bentrok dengan MySQL XAMPP (3306)
-    volumes:
-      - db_data:/var/lib/mysql
-      # File SQL otomatis diimpor saat database pertama kali dibuat
-      - ./docker/db/01-laundrywashpoint_v2.sql:/docker-entrypoint-initdb.d/01-laundrywashpoint_v2.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+    db:
+        image: mysql:8.0
+        restart: unless-stopped
+        environment:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: laundrywashpoint
+            TZ: Asia/Jakarta
+        command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+        ports:
+            - "3307:3306" # 3307 di laptop supaya tidak bentrok dengan MySQL XAMPP (3306)
+        volumes:
+            - db_data:/var/lib/mysql
+            # File SQL otomatis diimpor saat database pertama kali dibuat
+            - ./docker/db/01-laundrywashpoint_v2.sql:/docker-entrypoint-initdb.d/01-laundrywashpoint_v2.sql:ro
+        healthcheck:
+            test:
+                [
+                    "CMD-SHELL",
+                    "mysqladmin ping -h 127.0.0.1 -uroot -proot --silent",
+                ]
+            interval: 5s
+            timeout: 5s
+            retries: 30
+            start_period: 20s
 
-  app:
-    build: .
-    restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-    ports:
-      - "8000:8000"
-    volumes:
-      - .:/var/www/html
-      - vendor:/var/www/html/vendor   # vendor di volume Docker supaya cepat di Windows
-    environment:
-      DB_CONNECTION: mysql
-      DB_HOST: db
-      DB_PORT: "3306"
-      DB_DATABASE: laundrywashpoint
-      DB_USERNAME: root
-      DB_PASSWORD: root
-      APP_TIMEZONE: Asia/Jakarta
-      SESSION_DRIVER: file
-      CACHE_STORE: file
-      QUEUE_CONNECTION: sync
-    # --no-reload wajib: tanpa itu variabel environment di atas tidak diteruskan ke server
-    command: >
-      sh -c "composer install --no-interaction --prefer-dist &&
-             php artisan migrate --force &&
-             php artisan serve --host=0.0.0.0 --port=8000 --no-reload"
+    app:
+        build: .
+        restart: unless-stopped
+        depends_on:
+            db:
+                condition: service_healthy
+        ports:
+            - "8000:8000"
+        volumes:
+            - .:/var/www/html
+            - vendor:/var/www/html/vendor # vendor di volume Docker supaya cepat di Windows
+        environment:
+            DB_CONNECTION: mysql
+            DB_HOST: db
+            DB_PORT: "3306"
+            DB_DATABASE: laundrywashpoint
+            DB_USERNAME: root
+            DB_PASSWORD: root
+            APP_TIMEZONE: Asia/Jakarta
+            SESSION_DRIVER: file
+            CACHE_STORE: file
+            QUEUE_CONNECTION: sync
+        # --no-reload wajib: tanpa itu variabel environment di atas tidak diteruskan ke server
+        command: >
+            sh -c "composer install --no-interaction --prefer-dist &&
+                   php artisan migrate --force &&
+                   php artisan serve --host=0.0.0.0 --port=8000 --no-reload"
 
-  phpmyadmin:
-    image: phpmyadmin:5
-    restart: unless-stopped
-    depends_on:
-      - db
-    ports:
-      - "8080:80"
-    environment:
-      PMA_HOST: db
-      PMA_USER: root
-      PMA_PASSWORD: root
+    phpmyadmin:
+        image: phpmyadmin:5
+        restart: unless-stopped
+        depends_on:
+            - db
+        ports:
+            - "8080:80"
+        environment:
+            PMA_HOST: db
+            PMA_USER: root
+            PMA_PASSWORD: root
 
 volumes:
-  db_data:
-  vendor:
+    db_data:
+    vendor:

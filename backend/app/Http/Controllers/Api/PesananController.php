@@ -16,7 +16,7 @@ class PesananController extends Controller
     {
     }
 
-    /** GET /api/pesanan - semua pesanan milik pelanggan (terbaru dulu). */
+    /** GET /api/pesanan */
     public function index(Request $request): AnonymousResourceCollection
     {
         $list = Pesanan::with(Pesanan::RELASI)

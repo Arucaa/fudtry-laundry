@@ -9,10 +9,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pesanan extends Model
 {
-    /** Relasi yang selalu dimuat untuk response API. */
+
     public const RELASI = ['status', 'metode', 'detail.layanan', 'riwayat'];
 
-    public $timestamps = false; // memakai tgl_masuk
+    public $timestamps = false; 
 
     protected $table = 'pesanan';
     protected $primaryKey = 'id_pesanan';
@@ -34,7 +34,7 @@ class Pesanan extends Model
         'tgl_diambil' => 'datetime',
     ];
 
-    /** Hanya pesanan milik pelanggan dari user ini. */
+
     public function scopeMilik(Builder $query, User $user): Builder
     {
         return $query->where('id_pelanggan', $user->pelanggan?->id_pelanggan ?? 0);

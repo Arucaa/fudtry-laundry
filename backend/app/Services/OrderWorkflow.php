@@ -13,13 +13,10 @@ use App\Models\StatusPesanan;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Seluruh aturan bisnis pesanan: buat, batal, bayar, dan pindah status.
- * Setiap perubahan status otomatis mencatat riwayat_status + notifikasi.
- */
+
 class OrderWorkflow
 {
-    /** Buat pesanan baru dari app (status awal: Menunggu Dijemput). */
+    /** Buat pesanan baru dari app. */
     public function create(User $user, array $data): Pesanan
     {
         return DB::transaction(function () use ($user, $data) {
@@ -47,7 +44,7 @@ class OrderWorkflow
                 'tgl_masuk' => now(),
             ]);
 
-            // Harga final dihitung saat pesanan ditimbang (subtotal 0 dulu).
+            // Harga final dihitung saat pesanan ditimbang.
             $pesanan->detail()->create([
                 'id_layanan' => $layanan->id_layanan,
                 'jumlah_estimasi' => $data['jumlah_estimasi'],
@@ -85,7 +82,7 @@ class OrderWorkflow
     /**
      * Pelanggan memilih metode bayar saat status Menunggu Pembayaran.
      * QRIS  : langsung lunas, pembayaran dicatat, status -> Dicuci.
-     * Tunai : status -> Dicuci, belum dibayar (dikonfirmasi saat Dalam Pengiriman).
+     * Tunai : status -> Dicuci, belum dibayar.
      */
     public function pay(Pesanan $pesanan, string $metode, User $by): Pesanan
     {

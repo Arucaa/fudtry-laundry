@@ -2,10 +2,7 @@
 
 namespace App\Enums;
 
-/**
- * ID status_pesanan (harus sama dengan data di laundrywashpoint_v2.sql).
- * 1-9 = tahap timeline di app, 10 = dibatalkan.
- */
+
 enum StatusId: int
 {
     case MenungguDijemput = 1;

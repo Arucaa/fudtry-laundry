@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pelanggan extends Model
 {
-    const UPDATED_AT = null; // tabel hanya punya created_at
+    const UPDATED_AT = null; 
 
     protected $table = 'pelanggan';
     protected $primaryKey = 'id_pelanggan';

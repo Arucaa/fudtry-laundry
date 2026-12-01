@@ -9,7 +9,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class LayananController extends Controller
 {
-    /** GET /api/layanan - layanan aktif beserta harga reguler/express. */
+    /** GET /api/layanan */
     public function index(): AnonymousResourceCollection
     {
         return LayananResource::collection(
