@@ -1,4 +1,4 @@
-# laundrywashpoint_app
+# fudtry-laundry
 
 A new Flutter project.
 
